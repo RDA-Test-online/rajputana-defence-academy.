@@ -1,0 +1,262 @@
+<HTML>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
+    <title>राजपूताना डिफेंस एकेडमी - ऑनलाइन परीक्षा पोर्टल</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; margin: 0; padding: 0; user-select: none; }
+        .login-container, .instruction-container { max-width: 500px; margin: 40px auto; padding: 25px; background: white; border-radius: 12px; box-shadow: 0px 10px 25px rgba(0,0,0,0.15); border-top: 5px solid #1a365d; text-align: center; }
+        h2 { color: #1a365d; margin-bottom: 5px; font-size: 22px; text-transform: uppercase; }
+        h3 { color: #dd6b20; margin-top: 0; margin-bottom: 25px; font-size: 15px; font-weight: 600; }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #2d3748; font-size: 14px; }
+        .input-group input { width: 100%; padding: 12px; border: 2px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .notice-box { background: #fffaf0; border-left: 4px solid #dd6b20; padding: 15px; text-align: left; margin-bottom: 20px; font-size: 14px; color: #2d3748; line-height: 1.6; }
+        
+        .btn { width: 100%; padding: 14px; background: #1a365d; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.2s; }
+        .btn:hover { background: #2a4365; }
+        
+        #instruction-screen, #test-interface { display: none; }
+        
+        .header-bar { background: #1a365d; color: white; padding: 12px 20px; position: fixed; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; z-index: 1000; }
+        .timer-box { font-size: 18px; font-weight: bold; background: #e53e3e; padding: 6px 15px; border-radius: 6px; }
+        .user-info { font-size: 14px; font-weight: 600; background: #2b6cb0; padding: 6px 12px; border-radius: 6px; }
+        
+        .main-content { max-width: 900px; margin: 80px auto 40px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0px 0px 15px rgba(0,0,0,0.05); }
+        .test-title { text-align: center; color: #1a365d; margin-bottom: 25px; font-size: 22px; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; }
+        
+        .question-block { margin-bottom: 25px; padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f7fafc; }
+        .question-text { font-size: 16px; font-weight: bold; color: #1a202c; margin-bottom: 12px; }
+        
+        .options-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+        .options-list li { background: white; border: 2px solid #edf2f7; border-radius: 6px; padding: 12px 15px; cursor: pointer; display: flex; align-items: center; }
+        .options-list input { margin-right: 12px; transform: scale(1.2); }
+        .options-list label { cursor: pointer; display: block; width: 100%; font-size: 15px; color: #2d3748; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" class="login-container">
+        <h2>राजपूताना डिफेंस एकेडमी</h2>
+        <h3>अग्निवीर CBT परीक्षा प्रणाली - 2026</h3>
+        <div class="notice-box">
+            <strong>निर्देश:</strong> कृपया अपना सही 10 अंकों का मोबाइल नंबर (रोल नंबर) दर्ज करके लॉगिन करें।
+        </div>
+        <div class="input-group">
+            <label>रोल नंबर / मोबाइल नंबर:</label>
+            <input type="text" id="roll" maxlength="10" placeholder="अपना मोबाइल नंबर दर्ज करें" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label>पासवर्ड / जन्मतिथि:</label>
+            <input type="text" id="pass" placeholder="जन्मताथि (DDMMYYYY) दर्ज करें" autocomplete="off">
+        </div>
+        <button class="btn" onclick="verifyLogin()">लॉगिन करें (Sign In)</button>
+    </div>
+
+    <div id="instruction-screen" class="instruction-container">
+        <h2>परीक्षा निर्देश (Exam Instructions)</h2>
+        <h3>राजपूताना डिफेंस एकेडमी</h3>
+        <div class="notice-box">
+            1. इस परीक्षा में कुल <b>50 वस्तुनिष्ठ (MCQ) प्रश्न</b> हैं।<br>
+            2. परीक्षा की कुल अवधि <b>60 मिनट</b> है।<br>
+            3. समय समाप्त होते ही आपका टेस्ट अपने आप लॉक होकर सबमिट हो जाएगा।<br>
+            4. कृपया टेस्ट के दौरान पेज को रिफ्रेश या बैक न करें।
+        </div>
+        <button class="btn" style="background: #2b6cb0;" onclick="startActualTest()">START TEST (परीक्षा शुरू करें)</button>
+    </div>
+
+    <div id="test-interface">
+        <div class="header-bar">
+            <div class="timer-box" id="timer">समय शेष: 60:00</div>
+            <div class="user-info" id="display-user">रोल नंबर: </div>
+        </div>
+        <div class="main-content">
+            <div class="test-title">अग्निवीर (Agniveer 2026) ऑफिशियल फुल मॉक टेस्ट</div>
+            <form id="quizForm">
+                <div id="questions-container"></div>
+                <button type="button" class="btn" style="background:#38a169; margin-top:30px; font-size:18px;" onclick="manualSubmit()">FINAL TEST SUBMIT (फाइनल टेस्ट सबमिट करें)</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let studentRoll = "";
+        let countdownInterval;
+        
+        // Aapka banaya hua Google Sheet App URL yahan completely set hai
+        const googleSheetUrl = "https://script.google.com/macros/s/AKfycbxKUmGRmX_0x3Rc9ZNPzeSHA6bP-vEiyTXCT8Fnww9BEOFA5pr_HvvIiy_ytsQmJB3Mcg/exec"; 
+
+        // 50 Official Questions (GK, GS, Math, Reasoning)
+        const examQuestions = [
+            // General Knowledge (1-15)
+            { q: "भारतीय थल सेना (Indian Army) का मुख्यालय कहाँ स्थित है?", a: ["नई दिल्ली", "मुंबई", "कोलकाता", "देहरादून"], ans: "A" },
+            { q: "हड़प्पा सभ्यता की खोज किस वर्ष हुई थी?", a: ["1921", "1922", "1935", "1947"], ans: "A" },
+            { q: "भारत का सर्वोच्च नागरिक पुरस्कार कौन सा है?", a: ["परमवीर चक्र", "भारत रत्न", "पद्म विभूषण", "पद्म भूषण"], ans: "B" },
+            { q: "पानीपत की पहली लड़ाई (1526) किसके बीच लड़ी गई थी?", a: ["बाबर और इब्राहिम लोदी", "अकबर और हेमु", "मराठा और अहमद शाह अब्दाली", "हुमायूँ और शेरशाह सूरी"], ans: "A" },
+            { q: "किस नदी को 'बिहार का शोक' कहा जाता है?", a: ["गंगा", "कोसी", "गंडक", "सोन"], ans: "B" },
+            { q: "सौरमंडल का सबसे छोटा ग्रह कौन सा है?", a: ["बुध", "शुक्र", "मंगल", "पृथ्वी"], ans: "A" },
+            { q: "लोकसभा के सदस्यों का कार्यकाल कितने वर्ष का होता है?", a: ["4 वर्ष", "5 वर्ष", "6 वर्ष", "2 वर्ष"], ans: "B" },
+            { q: "ज्ञानपीठ पुरस्कार किस क्षेत्र में दिया जाता है?", a: ["खेल", "विज्ञान", "साहित्य", "सिनेमा"], ans: "C" },
+            { q: "अंतरराष्ट्रीय न्यायालय (International Court of Justice) कहाँ स्थित है?", a: ["न्यूयॉर्क", "पेरिस", "द हेग (नेदरलैंड्स)", "जेनेवा"], ans: "C" },
+            { q: "भारत में मिसाइल मैन के नाम से किसे जाना जाता है?", a: ["डॉ. ए.पी.जे. अब्दुल कलाम", "डॉ. होमी जहांगीर भाभा", "डॉ. विक्रम साराभाई", "सतीश धवन"], ans: "A" },
+            { q: "जलियाँवाला बाग हत्याकांड किस वर्ष हुआ था?", a: ["1915", "1919", "1920", "1922"], ans: "B" },
+            { q: "प्रसिद्ध 'कामाख्या देवी मंदिर' भारत के किस राज्य में स्थित है?", a: ["असम", "बिहार", "उत्तराखंड", "ओडिशा"], ans: "A" },
+            { q: "भारतीय संविधान में कुल कितनी अनुसूचियाँ (Schedules) हैं?", a: ["8", "10", "12", "15"], ans: "C" },
+            { q: "भारत के प्रथम राष्ट्रपति कौन थे?", a: ["डॉ. सर्वपल्ली राधाकृष्णन", "डॉ. राजेंद्र प्रसाद", "जवाहरलाल नेहरू", "डॉ. बी. आर. अंबेडकर"], ans: "B" },
+            { q: "काजीरंगा राष्ट्रीय उद्यान किसके लिए प्रसिद्ध है?", a: ["एक सींग वाला गैंडा", "बंगाल टाइगर", "एशियाई हाथी", "सफेद शेर"], ans: "A" },
+
+            // General Science (16-30)
+            { q: "कार्य (Work) का एस.आई. (SI) मात्रक क्या है?", a: ["न्यूटन", "जूल", "वाट", "पास्कल"], ans: "B" },
+            { q: "मानव शरीर का सामान्य तापमान कितना होता है?", a: ["37°C", "98.6°C", "32°C", "45°C"], ans: "A" },
+            { q: "विद्युत धारा (Electric Current) को मापने के लिए किस उपकरण का उपयोग किया जाता है?", a: ["वोल्टमीटर", "अमीटर", "बैरोमीटर", "लैक्टोमीटर"], ans: "B" },
+            { q: "लोहे पर जंग लगना किस प्रकार का परिवर्तन है?", a: ["भौतिक परिवर्तन", "रासायनिक परिवर्तन", "जैविक परिवर्तन", "कोई नहीं"], ans: "B" },
+            { q: "हंसाने वाली गैस (Laughing Gas) का रासायनिक नाम क्या है?", a: ["नाइट्रिक ऑक्साइड", "नाइट्रस ऑक्साइड", "नाइट्रोजन डाइऑक्साइड", "सोडियम क्लोराइड"], ans: "B" },
+            { q: "प्रकाश वर्ष (Light Year) किसकी इकाई है?", a: ["समय की", "दूरी की", "प्रकाश की तीव्रता की", "चाल की"], ans: "B" },
+            { q: "सर्वग्राही रक्त समूह (Universal Receptor) कौन सा है?", a: ["O", "A", "B", "AB"], ans: "D" },
+            { q: "बिजली के हीटर का फिलामेंट किस धातु का बना होता है?", a: ["टंगस्टन", "तांबा", "नाइक्रोम", "लोहा"], ans: "C" },
+            { q: "कोशिका का powerhaus (Powerhouse of the Cell) किसे कहा जाता है?", a: ["राइबोसोम", "लाइसोसोम", "माइटोकॉन्ड्रिया", "केंद्रक"], ans: "C" },
+            { q: "नीबू और संतरा में कौन सा अम्ल पाया जाता है?", a: ["एसिटिक अम्ल", "साइट्रिक अम्ल", "टार्टरिक अम्ल", "लैक्टिक अम्ल"], ans: "B" },
+            { q: "ध्वनी की चाल सबसे अधिक किसमें होती है?", a: ["हवा में", "पानी में", "स्टील (ठोस) में", "निर्वात में"], ans: "C" },
+            { q: "सीएनजी (CNG) का मुख्य घटक क्या है?", a: ["इथेन", "मीथेन", "प्रोपेन", "ब्यूटेन"], ans: "B" },
+            { q: "शुष्क बर्फ (Dry Ice) किसे कहा जाता है?", a: ["ठोस पानी की बर्फ", "ठोस carbon dioxide", "ठोस नाइट्रोजन", "जमी हुई ऑक्सीजन"], ans: "B" },
+            { q: "चेचक के टीके का आविष्कार किसने किया था?", a: ["एडवर्ड जेनर", "लुई पाश्चर", "अलेक्जेंडर फ्लेमिंग", "रॉबर्ट कोच"], ans: "A" },
+            { q: "सोने की शुद्धता को किसमें मापा जाता है?", a: ["कैरेट", "ग्राम", "किलोग्राम", "मिलीमीटर"], ans: "A" },
+
+            // Mathematics (31-45)
+            { q: "यदि x + 5 = 12 हो, तो 2x + 3 का मान क्या होगा?", a: ["14", "17", "19", "21"], ans: "C" },
+            { q: "15, 20 और 30 का लघुत्तम समापवर्त्य (LCM) क्या होगा?", a: ["30", "45", "60", "120"], ans: "C" },
+            { q: "एक वृत्त की त्रिज्या 7 सेमी है, उसका क्षेत्रफल क्या होगा?", a: ["44 वर्ग सेमी", "154 वर्ग सेमी", "98 वर्ग सेमी", "308 वर्ग सेमी"], ans: "B" },
+            { q: "3/5 को प्रतिशत (%) में बदलें:", a: ["30%", "50%", "60%", "75%"], ans: "C" },
+            { q: "एक वस्तु को ₹400 में खरीदकर ₹500 में बेचा गया। लाभ प्रतिशत क्या होगा?", a: ["20%", "25%", "15%", "30%"], ans: "B" },
+            { q: "प्रथम 10 सम संख्याओं का योग क्या होगा?", a: ["55", "100", "110", "120"], ans: "C" },
+            { q: "मान ज्ञात कीजिए: √625 + √144", a: ["35", "37", "42", "49"], ans: "B" },
+            { q: "एक कक्षा में 40 छात्रों का औसत वजन 50 किग्रा है। कुल वजन कितना होगा?", a: ["200 किग्रा", "2000 किग्रा", "2500 किग्रा", "1800 किग्रा"], ans: "B" },
+            { q: "यदि A:B = 3:4 और B:C = 4:5 हो, तो A:C का मान क्या होगा?", a: ["3:5", "4:5", "3:4", "5:3"], ans: "A" },
+            { q: "₹5000 का 5% वार्षिक दर से 3 वर्ष का साधारण ब्याज कितना होगा?", a: ["₹250", "₹500", "₹750", "₹1000"], ans: "C" },
+            { q: "एक कार की चाल 72 किमी/घंटा है। इसे मीटर/सेकंड (m/s) में बदलें:", a: ["15 m/s", "20 m/s", "25 m/s", "30 m/s"], ans: "B" },
+            { q: "एक घन का आयतन 64 घन सेमी है, तो उसकी भुजा की लंबाई क्या होगी?", a: ["2 सेमी", "4 सेमी", "6 सेमी", "8 सेमी"], ans: "B" },
+            { q: "यदि किसी संख्या का 40% भाग 160 है, तो वह संख्या क्या है?", a: ["320", "400", "500", "600"], ans: "B" },
+            { q: "एक समकोण त्रिभुज का आधार 6 सेमी और ऊँचाई 8 सेमी है। उसका कर्ण कितना होगा?", a: ["10 सेमी", "12 सेमी", "14 सेमी", "16 सेमी"], ans: "A" },
+            { q: "एक वर्ग का क्षेत्रफल 144 वर्ग सेमी है, तो उसकी एक भुजा की लंबाई क्या होगी?", a: ["10 सेमी", "12 सेमी", "14 सेमी", "16 सेमी"], ans: "B" },
+
+            // Logical Reasoning (46-50)
+            { q: "दी गई श्रृंखला को पूरा करें: 3, 6, 11, 18, 27, ?", a: ["36", "38", "40", "42"], ans: "B" },
+            { q: "जैसे 'शिक्षक' का संबंध 'स्कूल' से है, वैसे ही 'डॉक्टर' का संबंध किससे होगा?", a: ["मरीज", "दवाई", "अस्पताल", "स्टेथोसकोप"], ans: "C" },
+            { q: "असंगत (Odd One Out) विकल्प चुनिए:", a: ["जनवरी", "मार्च", "मई", "अप्रैल"], ans: "D" },
+            { q: "यदि किसी सांकेतिक भाषा में 'ROSE' को 'SPTF' लिखा जाता है, तो 'MIND' को क्या लिखा जाएगा?", a: ["NJOE", "NKPE", "LHMC", "OJPE"], ans: "A" },
+            { q: "अरुण ने कहा, 'यह लड़की मेरी माँ के पोते की पत्नी है।' अरुण का उस लड़की से क्या संबंध है?", a: ["पिता", "दादा", "ससुर", "पति"], ans: "C" }
+        ];
+
+        // Rendering Questions to UI
+        const container = document.getElementById('questions-container');
+        examQuestions.forEach((item, index) => {
+            let qHtml = `
+                <div class="question-block">
+                    <div class="question-text">प्रश्न ${index + 1}. ${item.q}</div>
+                    <ul class="options-list">
+                        <li><label><input type="radio" name="q${index}" value="A"> (A) ${item.a[0]}</label></li>
+                        <li><label><input type="radio" name="q${index}" value="B"> (B) ${item.a[1]}</label></li>
+                        <li><label><input type="radio" name="q${index}" value="C"> (C) ${item.a[2]}</label></li>
+                        <li><label><input type="radio" name="q${index}" value="D"> (D) ${item.a[3]}</label></li>
+                    </ul>
+                </div>`;
+            container.innerHTML += qHtml;
+        });
+
+        function verifyLogin() {
+            let rollValue = document.getElementById('roll').value.trim();
+            let passValue = document.getElementById('pass').value.trim();
+            
+            if(rollValue.length !== 10 || passValue === "") { 
+                alert("कृपया अपना सही 10 अंकों का मोबाइल नंबर और पासवर्ड भरें!"); 
+                return;
+            }
+            
+            studentRoll = rollValue;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('instruction-screen').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        function startActualTest() {
+            document.getElementById('instruction-screen').style.display = 'none';
+            document.getElementById('test-interface').style.display = 'block';
+            document.getElementById('display-user').innerText = "परीक्षार्थी: " + studentRoll;
+            
+            window.scrollTo(0,0);
+            startTimer(60 * 60); // 60 Minutes countdown
+        }
+
+        function startTimer(duration) {
+            let timer = duration, minutes, seconds;
+            countdownInterval = setInterval(function () {
+                minutes = parseInt(timer / 60, 10);
+                seconds = parseInt(timer % 60, 10);
+
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                document.getElementById('timer').innerText = "समय शेष: " + minutes + ":" + seconds;
+
+                // Jab time khatam ho jaye (Auto-Submit Trigger)
+                if (--timer < 0) {
+                    clearInterval(countdownInterval);
+                    autoSubmitTest(); 
+                }
+            }, 1000);
+        }
+
+        function manualSubmit() {
+            if(confirm("क्या आप वाकई अपना टेस्ट सबमिट करना चाहते हैं?")) {
+                clearInterval(countdownInterval);
+                processEvaluation("Manual");
+            }
+        }
+
+        function autoSubmitTest() {
+            alert("समय सीमा समाप्त! आपका टेस्ट ऑटोमैटिक सबमिट कर दिया गया है।");
+            processEvaluation("Timeout");
+        }
+
+        function processEvaluation(submissionMode) {
+            let correctCount = 0;
+            let totalQuestions = examQuestions.length;
+            
+            examQuestions.forEach((item, index) => {
+                const selectedOption = document.querySelector(`input[name="q${index}"]:checked`);
+                if(selectedOption && selectedOption.value === item.ans) {
+                    correctCount++;
+                }
+            });
+
+            let percentage = ((correctCount / totalQuestions) * 100).toFixed(2);
+            
+            // Google Sheet standard parameters setup
+            let formData = new URLSearchParams();
+            formData.append("RollNumber", studentRoll);
+            formData.append("SubmissionMode", submissionMode);
+            formData.append("CorrectAnswers", `${correctCount}/${totalQuestions}`);
+            formData.append("ScorePercentage", `${percentage}%`);
+
+            // Fetch API to push data directly to Google Apps Script URL
+            fetch(googleSheetUrl, {
+                method: "POST",
+                body: formData,
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                }
+            })
+            .then(response => {
+                alert(`आपका ऑनलाइन टेस्ट सबमिट हो चुका है। धन्यवाद (राजपूताना डिफेंस एकेडमी)`);
+                window.location.reload(); 
+            })
+            .catch(error => {
+                alert("नेटवर्क स्लो होने के कारण दिक्कत आई, कृपया दोबारा सबमिट बटन दबाएं।");
+                console.error("Error:", error);
+            });
+        }
+    </script>
+</body>
+</html>
